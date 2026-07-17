@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Order Confirmed - TechZone{% endblock %}
+{% block content %}
+<div class="container section">
+    <div class="confirmation">
+        <div class="confirmation-icon">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <h1>Order Placed Successfully!</h1>
+        <p>Thank you for your order. Your order number is:</p>
+        <h2 class="order-number">{{ order.order_number }}</h2>
+        <div class="confirmation-details">
+            <div class="detail-card">
+                <h3>Shipping To</h3>
+                <p>{{ order.full_name }}</p>
+                <p>{{ order.address_line_1 }}</p>
+                {% if order.address_line_2 %}<p>{{ order.address_line_2 }}</p>{% endif %}
+                <p>{{ order.city }}, {{ order.state }} {{ order.zip_code }}</p>
+            </div>
+            <div class="detail-card">
+                <h3>Payment</h3>
+                <p>Method: {{ order.get_payment_method_display }}</p>
+                <p>Status: {{ order.payment_status|title }}</p>
+                <p class="total">Total: ${{ order.total }}</p>
+            </div>
+        </div>
+        <div class="confirmation-actions">
+            <a href="{% url 'orders:order_detail' order_number=order.order_number %}" class="btn btn-primary">View Order</a>
+            <a href="{% url 'store:product_list' %}" class="btn btn-outline">Continue Shopping</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

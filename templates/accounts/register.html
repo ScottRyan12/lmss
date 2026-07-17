@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Register - TechZone{% endblock %}
+{% block content %}
+<div class="container section">
+    <div class="auth-form">
+        <h1>Create Account</h1>
+        <p>Join TechZone for exclusive deals and easy tracking.</p>
+        <form method="POST">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="form-group">
+                <label>{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                <span class="error">{{ field.errors.0 }}</span>
+                {% endif %}
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+        </form>
+        <p class="auth-link">Already have an account? <a href="{% url 'accounts:login' %}">Sign in</a></p>
+    </div>
+</div>
+{% endblock %}

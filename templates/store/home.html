@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% block title %}TechZone Electronics - Shop Premium Electronics{% endblock %}
+{% block content %}
+<section class="hero">
+    <div class="container">
+        <h1>Premium Electronics</h1>
+        <p>Discover the latest in technology with unbeatable prices and free shipping on orders over $100.</p>
+        <a href="{% url 'store:product_list' %}" class="btn btn-primary btn-lg">Shop Now <i class="fas fa-arrow-right"></i></a>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <h2 class="section-title">Shop by Category</h2>
+        <div class="category-grid">
+            {% for cat in categories %}
+            <a href="{% url 'store:category_detail' slug=cat.slug %}" class="category-card">
+                <div class="category-icon">
+                    <i class="fas fa-microchip"></i>
+                </div>
+                <h3>{{ cat.name }}</h3>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+{% if featured_products %}
+<section class="section bg-light">
+    <div class="container">
+        <h2 class="section-title">Featured Products</h2>
+        <div class="product-grid">
+            {% for product in featured_products %}
+            <div class="product-card">
+                <a href="{{ product.get_absolute_url }}">
+                    <div class="product-image">
+                        {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                        {% else %}
+                        <div class="placeholder-img"><i class="fas fa-image"></i></div>
+                        {% endif %}
+                        {% if product.is_on_sale %}
+                        <span class="sale-badge">-{{ product.discount_percent }}%</span>
+                        {% endif %}
+                    </div>
+                </a>
+                <div class="product-info">
+                    <span class="product-category">{{ product.category.name }}</span>
+                    <h3><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h3>
+                    <div class="product-rating">
+                        {% for i in "12345" %}
+                            {% if forloop.counter <= product.rating %}
+                            <i class="fas fa-star"></i>
+                            {% else %}
+                            <i class="far fa-star"></i>
+                            {% endif %}
+                        {% endfor %}
+                        <span>({{ product.num_reviews }})</span>
+                    </div>
+                    <div class="product-price">
+                        <span class="price">${{ product.price }}</span>
+                        {% if product.is_on_sale %}
+                        <span class="compare-price">${{ product.compare_price }}</span>
+                        {% endif %}
+                    </div>
+                    <form action="{% url 'cart:add_to_cart' product.id %}" method="POST" class="add-to-cart-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="quantity" value="1">
+                        <button type="submit" class="btn btn-primary btn-sm" {% if not product.in_stock %}disabled{% endif %}>
+                            <i class="fas fa-cart-plus"></i> {% if product.in_stock %}Add to Cart{% else %}Out of Stock{% endif %}
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% if sale_products %}
+<section class="section">
+    <div class="container">
+        <h2 class="section-title"><i class="fas fa-fire" style="color: #e74c3c;"></i> Hot Deals</h2>
+        <div class="product-grid">
+            {% for product in sale_products %}
+            <div class="product-card">
+                <a href="{{ product.get_absolute_url }}">
+                    <div class="product-image">
+                        {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                        {% else %}
+                        <div class="placeholder-img"><i class="fas fa-image"></i></div>
+                        {% endif %}
+                        <span class="sale-badge">-{{ product.discount_percent }}%</span>
+                    </div>
+                </a>
+                <div class="product-info">
+                    <span class="product-category">{{ product.category.name }}</span>
+                    <h3><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h3>
+                    <div class="product-price">
+                        <span class="price">${{ product.price }}</span>
+                        <span class="compare-price">${{ product.compare_price }}</span>
+                    </div>
+                    <form action="{% url 'cart:add_to_cart' product.id %}" method="POST">
+                        {% csrf_token %}
+                        <input type="hidden" name="quantity" value="1">
+                        <button type="submit" class="btn btn-primary btn-sm" {% if not product.in_stock %}disabled{% endif %}>
+                            <i class="fas fa-cart-plus"></i> Add to Cart
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<section class="features">
+    <div class="container">
+        <div class="feature">
+            <i class="fas fa-truck"></i>
+            <h3>Free Shipping</h3>
+            <p>On orders over $100</p>
+        </div>
+        <div class="feature">
+            <i class="fas fa-shield-alt"></i>
+            <h3>2 Year Warranty</h3>
+            <p>On all electronics</p>
+        </div>
+        <div class="feature">
+            <i class="fas fa-undo"></i>
+            <h3>Easy Returns</h3>
+            <p>30-day return policy</p>
+        </div>
+        <div class="feature">
+            <i class="fas fa-headset"></i>
+            <h3>24/7 Support</h3>
+            <p>Dedicated support</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

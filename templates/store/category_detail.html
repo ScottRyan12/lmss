@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}{{ category.name }} - TechZone Electronics{% endblock %}
+{% block content %}
+<div class="container section">
+    <nav class="breadcrumb">
+        <a href="{% url 'store:home' %}">Home</a>
+        <span>/</span>
+        <a href="{% url 'store:product_list' %}">Shop</a>
+        <span>/</span>
+        <span>{{ category.name }}</span>
+    </nav>
+    <h1>{{ category.name }}</h1>
+    {% if category.description %}
+    <p class="category-desc">{{ category.description }}</p>
+    {% endif %}
+    {% if subcategories %}
+    <div class="category-grid small">
+        {% for sub in subcategories %}
+        <a href="{% url 'store:category_detail' slug=sub.slug %}" class="category-card small">
+            <h3>{{ sub.name }}</h3>
+        </a>
+        {% endfor %}
+    </div>
+    {% endif %}
+    <div class="shop-header">
+        <span>{{ products.paginator.count }} products</span>
+        <div class="sort-controls">
+            <select onchange="window.location.href=this.value">
+                <option value="?sort=-created_at" {% if current_sort == '-created_at' %}selected{% endif %}>Newest</option>
+                <option value="?sort=price" {% if current_sort == 'price' %}selected{% endif %}>Price: Low to High</option>
+                <option value="?sort=-price" {% if current_sort == '-price' %}selected{% endif %}>Price: High to Low</option>
+                <option value="?sort=-sold" {% if current_sort == '-sold' %}selected{% endif %}>Best Sellers</option>
+            </select>
+        </div>
+    </div>
+    {% if products %}
+    <div class="product-grid">
+        {% for product in products %}
+        <div class="product-card">
+            <a href="{{ product.get_absolute_url }}">
+                <div class="product-image">
+                    {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                    {% else %}
+                    <div class="placeholder-img"><i class="fas fa-image"></i></div>
+                    {% endif %}
+                    {% if product.is_on_sale %}
+                    <span class="sale-badge">-{{ product.discount_percent }}%</span>
+                    {% endif %}
+                </div>
+            </a>
+            <div class="product-info">
+                <h3><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h3>
+                <div class="product-price">
+                    <span class="price">${{ product.price }}</span>
+                    {% if product.is_on_sale %}
+                    <span class="compare-price">${{ product.compare_price }}</span>
+                    {% endif %}
+                </div>
+                <form action="{% url 'cart:add_to_cart' product.id %}" method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="quantity" value="1">
+                    <button type="submit" class="btn btn-primary btn-sm" {% if not product.in_stock %}disabled{% endif %}>
+                        <i class="fas fa-cart-plus"></i> Add to Cart
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fas fa-box-open"></i>
+        <h3>No products in this category yet</h3>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

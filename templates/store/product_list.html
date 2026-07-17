@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% block title %}Shop - TechZone Electronics{% endblock %}
+{% block content %}
+<div class="container section">
+    <div class="shop-layout">
+        <aside class="shop-sidebar">
+            <h3>Categories</h3>
+            <ul class="filter-list">
+                <li><a href="{% url 'store:product_list' %}" class="{% if not request.GET.category %}active{% endif %}">All</a></li>
+                {% for cat in categories %}
+                <li><a href="{% url 'store:product_list' %}?category={{ cat.slug }}" class="{% if request.GET.category == cat.slug %}active{% endif %}">{{ cat.name }}</a></li>
+                {% endfor %}
+            </ul>
+            <h3>Price Range</h3>
+            <form class="price-filter" action="{% url 'store:product_list' %}" method="GET">
+                <input type="number" name="min_price" placeholder="Min" value="{{ request.GET.min_price|default:'' }}">
+                <input type="number" name="max_price" placeholder="Max" value="{{ request.GET.max_price|default:'' }}">
+                {% if request.GET.category %}<input type="hidden" name="category" value="{{ request.GET.category }}">{% endif %}
+                <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+            </form>
+        </aside>
+        <div class="shop-main">
+            <div class="shop-header">
+                <h2>{% if query %}Search: "{{ query }}"{% elif request.GET.category %}{{ request.GET.category|title }}{% else %}All Products{% endif %}</h2>
+                <div class="sort-controls">
+                    <label>Sort by:</label>
+                    <select onchange="window.location.href=this.value">
+                        <option value="{% url 'store:product_list' %}?sort=-created_at" {% if current_sort == '-created_at' %}selected{% endif %}>Newest</option>
+                        <option value="{% url 'store:product_list' %}?sort=price" {% if current_sort == 'price' %}selected{% endif %}>Price: Low to High</option>
+                        <option value="{% url 'store:product_list' %}?sort=-price" {% if current_sort == '-price' %}selected{% endif %}>Price: High to Low</option>
+                        <option value="{% url 'store:product_list' %}?sort=-rating" {% if current_sort == '-rating' %}selected{% endif %}>Top Rated</option>
+                        <option value="{% url 'store:product_list' %}?sort=-sold" {% if current_sort == '-sold' %}selected{% endif %}>Best Sellers</option>
+                    </select>
+                </div>
+            </div>
+            {% if products %}
+            <div class="product-grid">
+                {% for product in products %}
+                <div class="product-card">
+                    <a href="{{ product.get_absolute_url }}">
+                        <div class="product-image">
+                            {% if product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                            {% else %}
+                            <div class="placeholder-img"><i class="fas fa-image"></i></div>
+                            {% endif %}
+                            {% if product.is_on_sale %}
+                            <span class="sale-badge">-{{ product.discount_percent }}%</span>
+                            {% endif %}
+                        </div>
+                    </a>
+                    <div class="product-info">
+                        <span class="product-category">{{ product.category.name }}</span>
+                        <h3><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h3>
+                        <div class="product-rating">
+                            {% for i in "12345" %}
+                                {% if forloop.counter <= product.rating %}
+                                <i class="fas fa-star"></i>
+                                {% else %}
+                                <i class="far fa-star"></i>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        <div class="product-price">
+                            <span class="price">${{ product.price }}</span>
+                            {% if product.is_on_sale %}
+                            <span class="compare-price">${{ product.compare_price }}</span>
+                            {% endif %}
+                        </div>
+                        <form action="{% url 'cart:add_to_cart' product.id %}" method="POST">
+                            {% csrf_token %}
+                            <input type="hidden" name="quantity" value="1">
+                            <button type="submit" class="btn btn-primary btn-sm" {% if not product.in_stock %}disabled{% endif %}>
+                                <i class="fas fa-cart-plus"></i> {% if product.in_stock %}Add to Cart{% else %}Out of Stock{% endif %}
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% if products.has_other_pages %}
+            <div class="pagination">
+                {% if products.has_previous %}
+                <a href="?page={{ products.previous_page_number }}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}" class="btn btn-sm">&laquo; Prev</a>
+                {% endif %}
+                <span class="page-info">Page {{ products.number }} of {{ products.paginator.num_pages }}</span>
+                {% if products.has_next %}
+                <a href="?page={{ products.next_page_number }}{% if request.GET.sort %}&sort={{ request.GET.sort }}{% endif %}" class="btn btn-sm">Next &raquo;</a>
+                {% endif %}
+            </div>
+            {% endif %}
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-box-open"></i>
+                <h3>No products found</h3>
+                <p>Try adjusting your filters or search query.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

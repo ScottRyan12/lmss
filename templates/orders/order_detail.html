@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Order {{ order.order_number }} - TechZone{% endblock %}
+{% block content %}
+<div class="container section">
+    <nav class="breadcrumb">
+        <a href="{% url 'accounts:profile' %}">My Account</a>
+        <span>/</span>
+        <a href="{% url 'orders:order_list' %}">Orders</a>
+        <span>/</span>
+        <span>{{ order.order_number }}</span>
+    </nav>
+    <div class="order-detail-header">
+        <h1>Order {{ order.order_number }}</h1>
+        <span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span>
+    </div>
+    <div class="order-meta">
+        <span>Placed: {{ order.created_at|date:"M d, Y H:i" }}</span>
+        <span>Payment: {{ order.get_payment_method_display }}</span>
+    </div>
+    <div class="order-items">
+        {% for item in order.items.all %}
+        <div class="order-item">
+            <div class="order-item-info">
+                <h3>{{ item.product_name }}</h3>
+                <span>Qty: {{ item.quantity }} &times; ${{ item.product_price }}</span>
+            </div>
+            <span class="order-item-subtotal">${{ item.subtotal }}</span>
+        </div>
+        {% endfor %}
+    </div>
+    <div class="order-totals">
+        <div class="summary-row"><span>Subtotal</span><span>${{ order.subtotal }}</span></div>
+        <div class="summary-row"><span>Shipping</span><span>{% if order.shipping_cost == 0 %}Free{% else %}${{ order.shipping_cost }}{% endif %}</span></div>
+        <div class="summary-row"><span>Tax</span><span>${{ order.tax }}</span></div>
+        <hr>
+        <div class="summary-row total"><span>Total</span><span>${{ order.total }}</span></div>
+    </div>
+    <div class="order-address">
+        <h3>Shipping Address</h3>
+        <p>{{ order.full_name }}</p>
+        <p>{{ order.address_line_1 }}</p>
+        {% if order.address_line_2 %}<p>{{ order.address_line_2 }}</p>{% endif %}
+        <p>{{ order.city }}, {{ order.state }} {{ order.zip_code }}</p>
+        <p>{{ order.country }}</p>
+    </div>
+</div>
+{% endblock %}

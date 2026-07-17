@@ -1,0 +1,89 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}TechZone Electronics{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="{% url 'store:home' %}" class="logo">
+                <i class="fas fa-bolt"></i> TechZone
+            </a>
+            <form class="search-bar" action="{% url 'store:search' %}" method="GET">
+                <input type="text" name="q" placeholder="Search electronics..." value="{{ query|default:'' }}">
+                <button type="submit"><i class="fas fa-search"></i></button>
+            </form>
+            <div class="nav-links">
+                <a href="{% url 'store:product_list' %}">Shop</a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'accounts:profile' %}"><i class="fas fa-user"></i> {{ user.username }}</a>
+                    <a href="{% url 'accounts:order_history' %}">Orders</a>
+                    <a href="{% url 'accounts:logout' %}">Logout</a>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}">Login</a>
+                    <a href="{% url 'accounts:register' %}">Register</a>
+                {% endif %}
+                <a href="{% url 'cart:cart_detail' %}" class="cart-link">
+                    <i class="fas fa-shopping-cart"></i>
+                    {% if cart_count %}<span class="badge">{{ cart_count }}</span>{% endif %}
+                </a>
+            </div>
+            <button class="mobile-menu-btn" onclick="document.querySelector('.nav-links').classList.toggle('active')">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    {% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <h3><i class="fas fa-bolt"></i> TechZone</h3>
+                    <p>Your trusted source for premium electronics at unbeatable prices.</p>
+                </div>
+                <div>
+                    <h4>Shop</h4>
+                    <a href="{% url 'store:product_list' %}">All Products</a>
+                    <a href="{% url 'store:product_list' %}?sort=-created_at">New Arrivals</a>
+                    <a href="{% url 'store:product_list' %}?sort=-sold">Best Sellers</a>
+                    <a href="{% url 'store:product_list' %}?sort=price">Deals</a>
+                </div>
+                <div>
+                    <h4>Account</h4>
+                    <a href="{% url 'accounts:profile' %}">My Profile</a>
+                    <a href="{% url 'accounts:order_history' %}">Order History</a>
+                    <a href="{% url 'cart:cart_detail' %}">Cart</a>
+                </div>
+                <div>
+                    <h4>Contact</h4>
+                    <p><i class="fas fa-phone"></i> 1-800-TECHZONE</p>
+                    <p><i class="fas fa-envelope"></i> support@techzone.com</p>
+                    <p><i class="fas fa-map-marker-alt"></i> 123 Tech Street, Silicon Valley</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 TechZone Electronics. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>

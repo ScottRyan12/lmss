@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}My Profile - TechZone{% endblock %}
+{% block content %}
+<div class="container section">
+    <h1>My Account</h1>
+    <div class="profile-layout">
+        <div class="profile-sidebar">
+            <h3>{{ user.get_full_name }}</h3>
+            <p>{{ user.email }}</p>
+            <nav class="profile-nav">
+                <a href="{% url 'accounts:profile' %}" class="active"><i class="fas fa-user"></i> Profile</a>
+                <a href="{% url 'accounts:order_history' %}"><i class="fas fa-box"></i> Orders</a>
+                <a href="{% url 'accounts:logout' %}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </nav>
+        </div>
+        <div class="profile-main">
+            <h2>Edit Profile</h2>
+            <form method="POST">
+                {% csrf_token %}
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>First Name</label>
+                        <input type="text" name="first_name" value="{{ user.first_name }}">
+                    </div>
+                    <div class="form-group">
+                        <label>Last Name</label>
+                        <input type="text" name="last_name" value="{{ user.last_name }}">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" name="email" value="{{ user.email }}">
+                </div>
+                <div class="form-group">
+                    <label>Phone</label>
+                    <input type="text" name="phone" value="{{ user.profile.phone }}">
+                </div>
+                <div class="form-group">
+                    <label>Address</label>
+                    <input type="text" name="address" value="{{ user.profile.address }}">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>City</label>
+                        <input type="text" name="city" value="{{ user.profile.city }}">
+                    </div>
+                    <div class="form-group">
+                        <label>State</label>
+                        <input type="text" name="state" value="{{ user.profile.state }}">
+                    </div>
+                    <div class="form-group">
+                        <label>ZIP Code</label>
+                        <input type="text" name="zip_code" value="{{ user.profile.zip_code }}">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+            </form>
+
+            {% if orders %}
+            <h2 style="margin-top: 2rem;">Recent Orders</h2>
+            {% for order in orders %}
+            <a href="{% url 'orders:order_detail' order_number=order.order_number %}" class="order-card">
+                <div class="order-card-header">
+                    <span class="order-num">{{ order.order_number }}</span>
+                    <span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span>
+                </div>
+                <div class="order-card-body">
+                    <span>{{ order.created_at|date:"M d, Y" }}</span>
+                    <span class="order-total">${{ order.total }}</span>
+                </div>
+            </a>
+            {% endfor %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
